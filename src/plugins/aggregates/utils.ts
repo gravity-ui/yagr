@@ -64,7 +64,7 @@ export const safeMin = (values: DataSeriesExtended, from = 0, to = values.length
     for (let i = from; i <= to; i++) {
         const v = values[i];
 
-        if (v === null || typeof v === 'string') {
+        if (typeof v !== 'number') {
             continue;
         }
 
@@ -85,7 +85,7 @@ export const safeMax = (values: DataSeriesExtended, from = 0, to = values.length
     for (let i = from; i <= to; i++) {
         const v = values[i];
 
-        if (v === null || typeof v === 'string') {
+        if (typeof v !== 'number') {
             continue;
         }
 
@@ -107,7 +107,7 @@ export const safeSum = (values: DataSeriesExtended, from = 0, to = values.length
     for (let i = from; i <= to; i++) {
         const v = values[i];
 
-        if (v === null || typeof v === 'string') {
+        if (typeof v !== 'number') {
             continue;
         }
 
