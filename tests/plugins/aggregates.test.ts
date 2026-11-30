@@ -187,6 +187,39 @@ describe('Aggregates plugin', () => {
         });
     });
 
+    describe('data with undefined', () => {
+        const y = new Yagr(window.document.createElement('div'), {
+            timeline: [1, 2, 3, 4],
+            series: [
+                {data: [undefined, 2, undefined, 4] as unknown as number[], scale: 'y', id: 'one'},
+                {data: [1, 1, 1, 1], scale: 'y', id: 'two'},
+            ],
+            plugins: {
+                aggr: Aggregates({}),
+            },
+        });
+
+        it('should skip undefined values by idxs', async () => {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+            expect(y.plugins.aggr?.calc(0, 3, 'one')).toEqual({
+                min: 2,
+                max: 4,
+                count: 2,
+                avg: 3,
+                last: 4,
+                sum: 6,
+                integral: 0,
+            });
+        });
+
+        it('should skip undefined values by ranges', async () => {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+            expect(y.plugins.aggr?.get(0, 3)).toMatchObject({
+                y: {total: {min: 1, max: 4, count: 6, avg: 10 / 6, sum: 10}},
+            });
+        });
+    });
+
     describe('data with strings', () => {
         const y = new Yagr(window.document.createElement('div'), {
             timeline: [1, 2, 3, 4],
