@@ -126,6 +126,8 @@ class YagrTooltip {
     private bLeft: number;
     private bTop: number;
     private bWidth: number;
+    /** True only while the real pointer is over this plot (not cursor-sync updates). */
+    private isPointerOver = false;
 
     constructor(yagr: Yagr, options: Partial<TooltipOptions> = {}) {
         this.yagr = yagr;
@@ -304,7 +306,13 @@ class YagrTooltip {
             return;
         }
 
-        if ((left < 0 || top < 0) && !state.pinned && this.isNotInDrag) {
+        // Skip heavy work when cursor sync updates charts the pointer is not over.
+        // Pinned tooltips keep their content and do not follow the cursor.
+        if (!this.isPointerOver || state.pinned) {
+            return;
+        }
+
+        if ((left < 0 || top < 0) && this.isNotInDrag) {
             this.hide();
         }
 
@@ -462,12 +470,6 @@ class YagrTooltip {
             return;
         }
 
-        const bbox = this.over.getBoundingClientRect();
-
-        this.bLeft = bbox.left;
-        this.bTop = bbox.top;
-        this.bWidth = bbox.width;
-
         const anchor = {
             left: left + this.bLeft,
             top: this.bTop + top - (opts.yOffset || 0),
@@ -513,11 +515,18 @@ class YagrTooltip {
             this.emit('render', {...renderData, anchor});
         };
 
-        if (state.pinned) {
-            return;
-        }
-
         this.renderTooltipCloses();
+    };
+
+    private onPlotMouseEnter = () => {
+        this.isPointerOver = true;
+        this.setSize();
+        this.onMouseEnter();
+    };
+
+    private onPlotMouseLeave = (e: MouseEvent) => {
+        this.isPointerOver = false;
+        this.onMouseLeave(e);
     };
 
     initWithUplot = (u: uPlot) => {
@@ -525,8 +534,8 @@ class YagrTooltip {
 
         this.over.addEventListener('mousedown', this.onMouseDown);
         this.over.addEventListener('mousemove', this.onMouseMove);
-        this.over.addEventListener('mouseenter', this.onMouseEnter);
-        this.over.addEventListener('mouseleave', this.onMouseLeave);
+        this.over.addEventListener('mouseenter', this.onPlotMouseEnter);
+        this.over.addEventListener('mouseleave', this.onPlotMouseLeave);
 
         document.addEventListener('mouseup', this.onMouseUp);
 
@@ -538,14 +547,15 @@ class YagrTooltip {
 
         this.bLeft = bbox.left;
         this.bTop = bbox.top;
+        this.bWidth = bbox.width;
     };
 
     dispose = () => {
         /** Free overlay listeners */
         this.over.removeEventListener('mousedown', this.onMouseDown);
         this.over.removeEventListener('mousemove', this.onMouseMove);
-        this.over.removeEventListener('mouseenter', this.onMouseEnter);
-        this.over.removeEventListener('mouseleave', this.onMouseLeave);
+        this.over.removeEventListener('mouseenter', this.onPlotMouseEnter);
+        this.over.removeEventListener('mouseleave', this.onPlotMouseLeave);
 
         document.removeEventListener('mouseup', this.onMouseUp);
         document.removeEventListener('mousemove', this.checkFocus);
