@@ -529,6 +529,15 @@ class YagrTooltip {
         this.onMouseLeave(e);
     };
 
+    /** Keep cached plot bbox in sync when the chart moves under a stationary pointer. */
+    private onScroll = () => {
+        if (!this.isPointerOver) {
+            return;
+        }
+
+        this.setSize();
+    };
+
     initWithUplot = (u: uPlot) => {
         this.over = u.root.querySelector('.u-over') as HTMLDivElement;
 
@@ -538,6 +547,7 @@ class YagrTooltip {
         this.over.addEventListener('mouseleave', this.onPlotMouseLeave);
 
         document.addEventListener('mouseup', this.onMouseUp);
+        document.addEventListener('scroll', this.onScroll, true);
 
         this.mountTooltip();
     };
@@ -558,6 +568,7 @@ class YagrTooltip {
         this.over.removeEventListener('mouseleave', this.onPlotMouseLeave);
 
         document.removeEventListener('mouseup', this.onMouseUp);
+        document.removeEventListener('scroll', this.onScroll, true);
         document.removeEventListener('mousemove', this.checkFocus);
         document.removeEventListener('mousedown', this.detectClickOutside);
 
