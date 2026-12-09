@@ -1,5 +1,18 @@
 ### master
 
+## [5.4.0](https://github.com/gravity-ui/yagr/compare/v5.3.1...v5.4.0) (2026-12-09)
+
+
+### Features
+
+* export labels plugin and stylesheet ([#326](https://github.com/gravity-ui/yagr/issues/326)) ([#325](https://github.com/gravity-ui/yagr/issues/325)) ([e53cb69](https://github.com/gravity-ui/yagr/commit/e53cb699f0d9095719046be5a7571d79d1e90cb8))
+
+
+### Bug Fixes
+
+* **aggregates:** skip undefined values in min, max and sum ([#328](https://github.com/gravity-ui/yagr/issues/328)) ([41ae40d](https://github.com/gravity-ui/yagr/commit/41ae40d35d8ab91af2684b70d90c6ec7f92618bb))
+* keep the react entry from bundling the core ([#323](https://github.com/gravity-ui/yagr/issues/323)) ([34117e3](https://github.com/gravity-ui/yagr/commit/34117e3efcb8ac42f2158c158ff845c100bfcd57))
+
 ## [5.3.1](https://github.com/gravity-ui/yagr/compare/v5.3.0...v5.3.1) (2026-09-02)
 
 
