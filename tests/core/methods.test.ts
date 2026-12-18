@@ -6,7 +6,8 @@ const exec = (fn: any, ...args: any[]) => {
     return typeof fn === 'function' ? (fn as any)(...args) : fn;
 };
 
-const axis = (y: Yagr, name: string): Axis => y.uplot.axes.find(({scale}) => scale === name) as Axis;
+const axis = (y: Yagr, name: string): Axis =>
+    y.uplot.axes.find(({scale}) => scale === name) as Axis;
 
 describe('yagr methods', () => {
     describe('setFocus', () => {
@@ -28,6 +29,28 @@ describe('yagr methods', () => {
             y.setFocus('1', true);
             expect(y.getSeriesById('1')._focus).toBe(true);
             expect(y.getSeriesById('2')._focus).toBe(false);
+        });
+
+        it('should shade unfocused stacked areas identically for hex and rgb colors', () => {
+            const y = new Yagr(window.document.body, {
+                timeline: [1, 2],
+                chart: {series: {type: 'area'}},
+                scales: {y: {stacking: true}},
+                series: [
+                    {id: 'hex', color: '#be6e00', data: [1, 2]},
+                    {id: 'rgb', color: 'rgb(190, 110, 0)', data: [3, 4]},
+                    {id: 'selected', color: '#9765da', data: [1, 1]},
+                ],
+            });
+            const fill = (id: string) =>
+                exec(y.getSeriesById(id).fill, y.uplot, y.state.y2uIdx[id]);
+
+            y.setFocus('selected', true);
+            expect(fill('selected')).toBe('#9765da');
+            expect(fill('hex')).toBe(fill('rgb'));
+
+            y.setFocus(null, true);
+            expect(fill('hex')).toBe('#be6e00');
         });
 
         it('should set focus on all series', () => {

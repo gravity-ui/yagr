@@ -10,7 +10,25 @@ const DEFAULT_SHADE_COLOR = [0, 0, 0, 0.6];
  */
 export default class ColorParser {
     static parseRgba(rgbaColor: string) {
-        const m = rgbaColor.match(/rgba?\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,?\s*(\d+\.?\d*)?\s*\)/);
+        const color = rgbaColor.trim();
+        if (color.startsWith('#')) {
+            const hex = color.slice(1);
+            if (!/^(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(hex)) {
+                return null;
+            }
+
+            const digits = hex.length <= 4 ? hex.replace(/(.)/g, '$1$1') : hex;
+            return [
+                parseInt(digits.slice(0, 2), 16),
+                parseInt(digits.slice(2, 4), 16),
+                parseInt(digits.slice(4, 6), 16),
+                digits.length === 8 ? parseInt(digits.slice(6), 16) / 255 : 1,
+            ];
+        }
+
+        const m = color.match(
+            /rgba?\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,?\s*(\d+\.?\d*)?\s*\)/,
+        );
         return m ? [m[1], m[2], m[3], m[4] || 1].map(Number) : null;
     }
 
