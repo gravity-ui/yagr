@@ -20,8 +20,11 @@ export const LIGHT_DEFAULT_LINE_COLOR = '#222222';
 export const DARK_DEFAULT_LINE_COLOR = '#eeeeee';
 
 export const DEFAULT_AXIS_FONT_SIZE = 11;
-export const AXIS_LABEL_FONT = 'normal 11px Lucida Grande, Arial, Helvetica, sans-serif';
-export const AXIS_VALUES_FONT = '11px Lucida Grande, Arial, Helvetica, sans-serif';
+export const DEFAULT_AXIS_FONT = `normal ${DEFAULT_AXIS_FONT_SIZE}px`;
+export const DEFAULT_AXIS_FONT_FAMILY = 'Lucida Grande, Arial, Helvetica, sans-serif';
+
+export const AXIS_LABEL_FONT = `${DEFAULT_AXIS_FONT} ${DEFAULT_AXIS_FONT_FAMILY}`;
+export const AXIS_VALUES_FONT = AXIS_LABEL_FONT;
 
 export const Y_AXIS_TICK_GAP = 6;
 export const DEFAULT_Y_AXIS_SIZE = 12;

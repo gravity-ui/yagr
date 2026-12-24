@@ -20,6 +20,24 @@ describe('options', () => {
     });
 
     describe('custom settings and configs', () => {
+        it('uses the chart font family unless the axis overrides a font', () => {
+            const root = document.createElement('div');
+            root.style.setProperty('--yagr-font-family', 'Manrope, sans-serif');
+
+            const y = new Yagr(root, {
+                ...DEFAULT_CONFIG,
+                axes: {
+                    x: {font: '12px Arial'},
+                    y: {labelFont: 'bold 14px serif'},
+                },
+            });
+
+            expect(y.options.axes).toMatchObject([
+                {scale: 'x', font: '12px Arial', labelFont: 'normal 11px Manrope, sans-serif'},
+                {scale: 'y', font: 'normal 11px Manrope, sans-serif', labelFont: 'bold 14px serif'},
+            ]);
+        });
+
         it('forwards orientation and direction for horizontal bars', () => {
             const each = jest.fn();
             const y = new Yagr(window.document.body, {
