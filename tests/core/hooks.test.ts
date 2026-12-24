@@ -2,6 +2,38 @@ import {MinimalValidConfig} from '../../src';
 import Yagr from '../../src/YagrCore';
 
 describe('yagr hooks', () => {
+    it('redraws only mounted charts when fonts finish loading', async () => {
+        const originalFonts = Object.getOwnPropertyDescriptor(document, 'fonts');
+        let finishLoading!: () => void;
+        const ready = new Promise<void>((resolve) => {
+            finishLoading = resolve;
+        });
+        Object.defineProperty(document, 'fonts', {value: {status: 'loading', ready}, configurable: true});
+
+        try {
+            const config = {timeline: [1, 2], series: [{data: [1, 2]}]};
+            const chart = new Yagr(document.createElement('div'), config);
+            const removed = new Yagr(document.createElement('div'), config);
+            await Promise.resolve();
+
+            const redraw = jest.spyOn(chart.uplot, 'redraw');
+            const removedRedraw = jest.spyOn(removed.uplot, 'redraw');
+            removed.dispose();
+            finishLoading();
+            await ready;
+
+            expect(redraw).toHaveBeenCalledWith(false, true);
+            expect(removedRedraw).not.toHaveBeenCalled();
+            chart.dispose();
+        } finally {
+            if (originalFonts) {
+                Object.defineProperty(document, 'fonts', originalFonts);
+            } else {
+                Reflect.deleteProperty(document, 'fonts');
+            }
+        }
+    });
+
     it('should call ready hook', async () => {
         await new Promise<void>((resolve) => {
             const cfg: MinimalValidConfig = {
