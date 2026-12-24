@@ -199,6 +199,7 @@ export function updateAxis(yagr: Yagr, uAxis: Axis, axisConfig: AxisOptions) {
         {
             ...axisConfig,
             font: uAxis.font,
+            labelFont: uAxis.labelFont,
         },
         yagr,
         defaults.AXIS_LABEL_FONT,
