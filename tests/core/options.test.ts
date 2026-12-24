@@ -1,4 +1,4 @@
-import {DEFAULT_X_SCALE, DEFAULT_X_SERIE_NAME} from '../../src/YagrCore/defaults';
+import {DEFAULT_X_SCALE, DEFAULT_X_SERIE_NAME, Y_AXIS_SIZE} from '../../src/YagrCore/defaults';
 import Yagr from '../../src/YagrCore';
 
 const DEFAULT_CONFIG = {
@@ -36,6 +36,26 @@ describe('options', () => {
                 {scale: 'x', font: '12px Arial', labelFont: 'normal 11px Manrope, sans-serif'},
                 {scale: 'y', font: 'normal 11px Manrope, sans-serif', labelFont: 'bold 14px serif'},
             ]);
+        });
+
+        it('keeps the Y axis width stable when uPlot changes the canvas baseline', () => {
+            const y = new Yagr(document.createElement('div'), {...DEFAULT_CONFIG, axes: {y: {label: 'Sales'}}});
+            const ctx = {
+                textBaseline: 'alphabetic',
+                save: jest.fn(),
+                restore: jest.fn(),
+                measureText() {
+                    return {width: 100, fontBoundingBoxAscent: this.textBaseline === 'alphabetic' ? 12 : 3};
+                },
+            };
+            Object.defineProperty(y.uplot, 'ctx', {value: ctx});
+
+            const index = y.uplot.axes.findIndex(({scale}) => scale === 'y');
+            const values = ['0', '20000000'];
+            const width = Y_AXIS_SIZE(y.uplot, values, index);
+
+            ctx.textBaseline = 'middle';
+            expect(Y_AXIS_SIZE(y.uplot, values, index)).toBe(width);
         });
 
         it('forwards orientation and direction for horizontal bars', () => {

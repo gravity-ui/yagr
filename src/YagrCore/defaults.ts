@@ -42,12 +42,11 @@ export const Y_AXIS_SIZE = (self: uPlot, values: string[], axisIdx: number) => {
 
     ctx.font = axis.font ? axis.font[0] : AXIS_VALUES_FONT;
     const {width: textSize} = ctx.measureText(longesValue);
-    ctx.restore();
 
     let labelSize = 0;
     if (axis.label) {
-        labelSize = axis.labelSize || DEFAULT_AXIS_FONT_SIZE;
-
+        // uPlot changes the text baseline during rendering.
+        ctx.textBaseline = 'alphabetic';
         ctx.font = axis.labelFont ? axis.labelFont[0] : AXIS_LABEL_FONT;
 
         let labelText: string;
@@ -57,10 +56,10 @@ export const Y_AXIS_SIZE = (self: uPlot, values: string[], axisIdx: number) => {
             labelText = axis.label;
         }
 
-        const {fontBoundingBoxAscent: size} = ctx.measureText(labelText);
-        labelSize = size;
-        ctx.restore();
+        labelSize = ctx.measureText(labelText).fontBoundingBoxAscent;
     }
+
+    ctx.restore();
 
     return labelSize
         ? textSize / DEFAULT_CANVAS_PIXEL_RATIO + labelSize / DEFAULT_CANVAS_PIXEL_RATIO + DEFAULT_Y_AXIS_LABEL_PADDING
