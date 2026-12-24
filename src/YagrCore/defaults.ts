@@ -45,7 +45,7 @@ export const Y_AXIS_SIZE = (self: uPlot, values: string[], axisIdx: number) => {
 
     let labelSize = 0;
     if (axis.label) {
-        // uPlot changes the text baseline during rendering.
+        // Use the initial canvas baseline so axis width stays consistent across redraws.
         ctx.textBaseline = 'alphabetic';
         ctx.font = axis.labelFont ? axis.labelFont[0] : AXIS_LABEL_FONT;
 
