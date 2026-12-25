@@ -1,5 +1,12 @@
 ### master
 
+## [5.4.1](https://github.com/gravity-ui/yagr/compare/v5.4.0...v5.4.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **axes:** respect the chart font family for axis labels and tick values ([#333](https://github.com/gravity-ui/yagr/issues/333)) ([7af32f0](https://github.com/gravity-ui/yagr/commit/7af32f0eeaf5a64b72a0dc30c725a75ec596735e))
+
 ## [5.4.0](https://github.com/gravity-ui/yagr/compare/v5.3.1...v5.4.0) (2026-12-18)
 
 
