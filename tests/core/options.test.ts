@@ -34,7 +34,7 @@ describe('options', () => {
 
             expect(y.options.axes).toMatchObject([
                 {scale: 'x', font: '12px Arial', labelFont: 'normal 11px Manrope, sans-serif'},
-                {scale: 'y', font: 'normal 11px Manrope, sans-serif', labelFont: 'bold 14px serif'},
+                {scale: 'y', font: '11px Manrope, sans-serif', labelFont: 'bold 14px serif'},
             ]);
         });
 
