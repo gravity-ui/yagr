@@ -20,8 +20,11 @@ export const LIGHT_DEFAULT_LINE_COLOR = '#222222';
 export const DARK_DEFAULT_LINE_COLOR = '#eeeeee';
 
 export const DEFAULT_AXIS_FONT_SIZE = 11;
-export const AXIS_LABEL_FONT = 'normal 11px Lucida Grande, Arial, Helvetica, sans-serif';
-export const AXIS_VALUES_FONT = '11px Lucida Grande, Arial, Helvetica, sans-serif';
+export const DEFAULT_AXIS_FONT = `normal ${DEFAULT_AXIS_FONT_SIZE}px`;
+export const DEFAULT_AXIS_FONT_FAMILY = 'Lucida Grande, Arial, Helvetica, sans-serif';
+
+export const AXIS_LABEL_FONT = `${DEFAULT_AXIS_FONT} ${DEFAULT_AXIS_FONT_FAMILY}`;
+export const AXIS_VALUES_FONT = `${DEFAULT_AXIS_FONT_SIZE}px ${DEFAULT_AXIS_FONT_FAMILY}`;
 
 export const Y_AXIS_TICK_GAP = 6;
 export const DEFAULT_Y_AXIS_SIZE = 12;
@@ -39,12 +42,11 @@ export const Y_AXIS_SIZE = (self: uPlot, values: string[], axisIdx: number) => {
 
     ctx.font = axis.font ? axis.font[0] : AXIS_VALUES_FONT;
     const {width: textSize} = ctx.measureText(longesValue);
-    ctx.restore();
 
     let labelSize = 0;
     if (axis.label) {
-        labelSize = axis.labelSize || DEFAULT_AXIS_FONT_SIZE;
-
+        // Use the initial canvas baseline so axis width stays consistent across redraws.
+        ctx.textBaseline = 'alphabetic';
         ctx.font = axis.labelFont ? axis.labelFont[0] : AXIS_LABEL_FONT;
 
         let labelText: string;
@@ -54,10 +56,10 @@ export const Y_AXIS_SIZE = (self: uPlot, values: string[], axisIdx: number) => {
             labelText = axis.label;
         }
 
-        const {fontBoundingBoxAscent: size} = ctx.measureText(labelText);
-        labelSize = size;
-        ctx.restore();
+        labelSize = ctx.measureText(labelText).fontBoundingBoxAscent;
     }
+
+    ctx.restore();
 
     return labelSize
         ? textSize / DEFAULT_CANVAS_PIXEL_RATIO + labelSize / DEFAULT_CANVAS_PIXEL_RATIO + DEFAULT_Y_AXIS_LABEL_PADDING

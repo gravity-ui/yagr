@@ -73,9 +73,12 @@ describe('yagr methods', () => {
 
         it('should set label on a axis', () => {
             const y = new Yagr(window.document.body, DEFAULT_CONFIG);
+            const {labelFont} = axis(y, 'y');
+
             expect(axis(y, 'y').label).toBe(undefined);
             y.setAxes({y: {label: 'test'}});
             expect(axis(y, 'y').label).toBe('test');
+            expect(axis(y, 'y').labelFont).toEqual(labelFont);
         });
 
         it('should set grid item on a axis', () => {

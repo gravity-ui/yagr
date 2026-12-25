@@ -48,7 +48,15 @@ export class CreateUplotOptionsMixin<T extends MinimalValidConfig> {
             });
         };
 
-        this._uHooks.ready = () => {
+        this._uHooks.ready = (u: uPlot) => {
+            if (document.fonts?.status === 'loading') {
+                document.fonts.ready.then(() => {
+                    if (u.root.parentNode === this.root) {
+                        u.redraw(false, true);
+                    }
+                });
+            }
+
             const initTime = performance.now() - this._startTime;
             this._meta.initTime = initTime;
             this.execHooks('inited', {

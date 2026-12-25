@@ -120,7 +120,7 @@ function getSplits(splitsCount: number) {
 }
 
 // eslint-disable-next-line complexity
-function getAxis(axisConfig: AxisOptions, yagr: Yagr): Axis {
+function getAxis(axisConfig: AxisOptions, yagr: Yagr, fontFamily = defaults.DEFAULT_AXIS_FONT_FAMILY): Axis {
     const theme = yagr.utils.theme;
     const config = yagr.config;
 
@@ -129,8 +129,8 @@ function getAxis(axisConfig: AxisOptions, yagr: Yagr): Axis {
         show: typeof axisConfig.show === 'undefined' ? true : axisConfig.show,
         label: axisConfig.label || undefined,
         labelSize: axisConfig.labelSize || defaults.Y_AXIS_LABEL_SIZE,
-        labelFont: axisConfig.labelFont || defaults.AXIS_LABEL_FONT,
-        font: axisConfig.font || defaults.AXIS_VALUES_FONT,
+        labelFont: axisConfig.labelFont || `${defaults.DEFAULT_AXIS_FONT} ${fontFamily}`,
+        font: axisConfig.font || `${defaults.DEFAULT_AXIS_FONT_SIZE}px ${fontFamily}`,
         stroke: axisConfig.stroke || (() => theme.AXIS_STROKE),
         ticks: axisConfig.ticks ? {...theme.Y_AXIS_TICKS, ...axisConfig.ticks} : theme.Y_AXIS_TICKS,
         grid: config.grid || axisConfig.grid || theme.GRID,
@@ -199,6 +199,7 @@ export function updateAxis(yagr: Yagr, uAxis: Axis, axisConfig: AxisOptions) {
         {
             ...axisConfig,
             font: uAxis.font,
+            labelFont: uAxis.labelFont,
         },
         yagr,
     );
@@ -229,20 +230,23 @@ export function updateAxis(yagr: Yagr, uAxis: Axis, axisConfig: AxisOptions) {
 
 export function configureAxes(yagr: Yagr, config: YagrConfig) {
     const axes: Axis[] = [];
+    const fontFamily =
+        getComputedStyle(yagr.root).getPropertyValue('--yagr-font-family').trim() ||
+        defaults.DEFAULT_AXIS_FONT_FAMILY;
 
     Object.entries(config.axes).forEach(([scale, axisConfig]) => {
-        axes.push(getAxis({...axisConfig, scale}, yagr));
+        axes.push(getAxis({...axisConfig, scale}, yagr, fontFamily));
     });
 
     const x = defaults.DEFAULT_X_SCALE;
     const y = defaults.DEFAULT_Y_SCALE;
 
     if (!config.axes[x]) {
-        axes.push(getAxis({scale: x}, yagr));
+        axes.push(getAxis({scale: x}, yagr, fontFamily));
     }
 
     if (!axes.find(({scale}) => scale !== x)) {
-        axes.push(getAxis({scale: y}, yagr));
+        axes.push(getAxis({scale: y}, yagr, fontFamily));
     }
 
     return axes;
